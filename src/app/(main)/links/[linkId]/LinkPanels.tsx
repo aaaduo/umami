@@ -3,7 +3,7 @@ import { GridRow } from '@/components/common/GridRow';
 import { Panel } from '@/components/common/Panel';
 import { useMessages } from '@/components/hooks';
 import { MetricsTable } from '@/components/metrics/MetricsTable';
-import { WorldMap } from '@/components/metrics/WorldMap';
+import { WorldMap } from '@/components/metrics/WorldMapClient';
 
 export function LinkPanels({ linkId }: { linkId: string }) {
   const { t, labels } = useMessages();

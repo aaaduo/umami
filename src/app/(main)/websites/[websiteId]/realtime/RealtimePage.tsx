@@ -6,7 +6,7 @@ import { PageBody } from '@/components/common/PageBody';
 import { Panel } from '@/components/common/Panel';
 import { useMobile, useRealtimeQuery } from '@/components/hooks';
 import { RealtimeChart } from '@/components/metrics/RealtimeChart';
-import { WorldMap } from '@/components/metrics/WorldMap';
+import { WorldMap } from '@/components/metrics/WorldMapClient';
 import { percentFilter } from '@/lib/filters';
 import { RealtimeCountries } from './RealtimeCountries';
 import { RealtimeHeader } from './RealtimeHeader';

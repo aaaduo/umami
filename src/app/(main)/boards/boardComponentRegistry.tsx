@@ -31,7 +31,7 @@ import {
 import { EventsChart } from '@/components/metrics/EventsChart';
 import { MetricsTable } from '@/components/metrics/MetricsTable';
 import { WeeklyTraffic } from '@/components/metrics/WeeklyTraffic';
-import { WorldMap } from '@/components/metrics/WorldMap';
+import { WorldMap } from '@/components/metrics/WorldMapClient';
 import { CURRENCIES, DEFAULT_CURRENCY } from '@/lib/constants';
 
 export interface ConfigField {
