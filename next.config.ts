@@ -224,6 +224,7 @@ export default withNextIntl({
   },
   basePath,
   output: isVercel ? undefined : 'standalone',
+  transpilePackages: ['react-simple-maps'],
   typescript: {
     ignoreBuildErrors: true,
   },
