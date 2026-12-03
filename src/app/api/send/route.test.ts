@@ -385,6 +385,23 @@ describe('event url and referrer parsing', () => {
     });
   });
 
+  test('maps AI utm_source to referrer domain when referrer is missing', async () => {
+    await callPOST({
+      type: 'event',
+      payload: {
+        website: WEBSITE_ID,
+        hostname: 'example.com',
+        url: '/products?utm_source=chatgpt.com',
+      },
+    });
+
+    expect(saveEventMock.mock.calls[0][0]).toMatchObject({
+      referrerPath: '/',
+      referrerDomain: 'chatgpt.com',
+      utmSource: 'chatgpt.com',
+    });
+  });
+
   test('does not save referrer domain when it matches the hostname', async () => {
     await callPOST({
       type: 'event',
