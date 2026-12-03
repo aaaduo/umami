@@ -34,7 +34,8 @@ async function checkEnv() {
   if (!process.env.DATABASE_URL) {
     throw new Error('DATABASE_URL is not defined.');
   } else {
-    success('DATABASE_URL is defined.');
+    const port = new URL(process.env.DATABASE_URL).port || '5432';
+    success(`DATABASE_URL is defined (port ${port}).`);
   }
 
   if (process.env.REDIS_URL) {
@@ -69,9 +70,30 @@ async function checkDatabaseVersion() {
   success('Database version check successful.');
 }
 
+function getDirectUrl(url) {
+  if (!url) {
+    return url;
+  }
+
+  try {
+    const parsed = new URL(url);
+
+    if (parsed.port === '6543') {
+      parsed.port = '5432';
+      parsed.searchParams.delete('pgbouncer');
+      parsed.searchParams.delete('connection_limit');
+    }
+
+    return parsed.toString();
+  } catch {
+    return url;
+  }
+}
+
 async function applyMigration() {
   if (!process.env.SKIP_DB_MIGRATION) {
-    const directUrl = process.env.DIRECT_DATABASE_URL || process.env.DATABASE_URL;
+    const directUrl = process.env.DIRECT_DATABASE_URL || getDirectUrl(process.env.DATABASE_URL);
+    console.log(chalk.cyan(`Migration connection port: ${new URL(directUrl).port || '5432'}`));
     console.log(
       execSync('prisma migrate deploy', {
         env: { ...process.env, DATABASE_URL: directUrl },

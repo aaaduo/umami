@@ -776,18 +776,18 @@ async function pagedQuery<T>(model: string, criteria: T, filters?: QueryFilters)
   // Independent queries; run concurrently (mirrors pagedRawQuery).
   const [data, count] = await Promise.all([
     client[model].findMany({
-    ...criteria,
-    ...{
-      ...(size > 0 && { take: +size, skip: +size * (+page - 1) }),
-      ...(orderBy && {
-        orderBy: [
-          {
-            [orderBy]: sortDescending ? 'desc' : 'asc',
-          },
-        ],
-      }),
-    },
-  }),
+      ...criteria,
+      ...{
+        ...(size > 0 && { take: +size, skip: +size * (+page - 1) }),
+        ...(orderBy && {
+          orderBy: [
+            {
+              [orderBy]: sortDescending ? 'desc' : 'asc',
+            },
+          ],
+        }),
+      },
+    }),
     client[model].count({ where: (criteria as any).where }),
   ]);
 
@@ -877,6 +877,16 @@ export function getSchema() {
   return connectionUrl.searchParams.get('schema');
 }
 
+function getPoolMax(connectionString: string): number | undefined {
+  try {
+    const value = Number(new URL(connectionString).searchParams.get('connection_limit'));
+
+    return Number.isFinite(value) && value > 0 ? value : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function getClient() {
   const url = process.env.DATABASE_URL;
   const replicaUrl = process.env.DATABASE_REPLICA_URL;
@@ -888,7 +898,11 @@ function getClient() {
 
   const schema = getSchema();
 
-  const baseAdapter = new PrismaPg({ connectionString: url }, { schema });
+  const baseMax = getPoolMax(url);
+  const baseAdapter = new PrismaPg(
+    baseMax ? { connectionString: url, max: baseMax } : { connectionString: url },
+    { schema },
+  );
 
   const baseClient = new PrismaClient({
     adapter: baseAdapter,
@@ -906,7 +920,13 @@ function getClient() {
     return baseClient;
   }
 
-  const replicaAdapter = new PrismaPg({ connectionString: replicaUrl }, { schema });
+  const replicaMax = getPoolMax(replicaUrl);
+  const replicaAdapter = new PrismaPg(
+    replicaMax
+      ? { connectionString: replicaUrl, max: replicaMax }
+      : { connectionString: replicaUrl },
+    { schema },
+  );
 
   const replicaClient = new PrismaClient({
     adapter: replicaAdapter,
