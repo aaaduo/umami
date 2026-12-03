@@ -378,7 +378,39 @@ export const LLM_DOMAINS = [
   'gemini.google.com',
   'meta.ai',
   'perplexity.ai',
+  'grok.com',
+  'deepseek.com',
+  'kimi.com',
 ];
+
+// utm_source values used by AI assistants, mapped to the referrer domain.
+export const LLM_SOURCES: Record<string, string> = {
+  'chatgpt.com': 'chatgpt.com',
+  'chat.openai.com': 'chatgpt.com',
+  chatgpt: 'chatgpt.com',
+  'openai.com': 'chatgpt.com',
+  openai: 'chatgpt.com',
+  'claude.ai': 'claude.ai',
+  claude: 'claude.ai',
+  'copilot.microsoft.com': 'copilot.microsoft.com',
+  copilot: 'copilot.microsoft.com',
+  'gemini.google.com': 'gemini.google.com',
+  'bard.google.com': 'gemini.google.com',
+  gemini: 'gemini.google.com',
+  bard: 'gemini.google.com',
+  'meta.ai': 'meta.ai',
+  'perplexity.ai': 'perplexity.ai',
+  perplexity: 'perplexity.ai',
+  'grok.com': 'grok.com',
+  grok: 'grok.com',
+  'x.ai': 'grok.com',
+  'chat.deepseek.com': 'chat.deepseek.com',
+  'deepseek.com': 'chat.deepseek.com',
+  deepseek: 'chat.deepseek.com',
+  'kimi.com': 'kimi.com',
+  kimi: 'kimi.com',
+  'moonshot.ai': 'kimi.com',
+};
 
 export const SHOPPING_DOMAINS = [
   'alibaba.com',

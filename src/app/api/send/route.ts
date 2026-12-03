@@ -1,7 +1,13 @@
 import { isbot } from 'isbot';
 import clickhouse from '@/lib/clickhouse';
 import { type CollectionCache, resolveIdentifiedSession } from '@/lib/collection-session';
-import { CACHE_TOKEN_TYPE, COLLECTION_TYPE, EVENT_TYPE, FIELD_LENGTH } from '@/lib/constants';
+import {
+  CACHE_TOKEN_TYPE,
+  COLLECTION_TYPE,
+  EVENT_TYPE,
+  FIELD_LENGTH,
+  LLM_SOURCES,
+} from '@/lib/constants';
 import { hash, secret } from '@/lib/crypto';
 import { getClientInfo, hasBlockedIp } from '@/lib/detect';
 import { truncateString } from '@/lib/format';
@@ -193,6 +199,18 @@ export async function POST(request: Request) {
         // Never save the referrer domain for self-referrals
         if (referrerDomain === eventDomain) {
           referrerDomain = undefined;
+        }
+      } else if (utmSource) {
+        // AI assistants often omit the referrer and only pass utm_source.
+        const source = utmSource
+          .trim()
+          .toLowerCase()
+          .replace(/^www\./, '');
+        const aiDomain = LLM_SOURCES[source];
+
+        if (aiDomain) {
+          referrerPath = '/';
+          referrerDomain = aiDomain;
         }
       }
 

@@ -24,6 +24,25 @@ import { addCustomEvent, record } from 'rrweb';
 
   if (!website) return;
 
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const internal = params.get('internal');
+    if (internal === '1') window.localStorage.setItem('umami.disabled', '1');
+    else if (internal === '0') window.localStorage.removeItem('umami.disabled');
+
+    const path = window.location.pathname;
+
+    if (
+      /^\/(admin|share)(\/|$)/.test(path) ||
+      ['otp', 'token', 'email'].some(key => params.has(key)) ||
+      window.localStorage.getItem('umami.disabled')
+    ) {
+      return;
+    }
+  } catch {
+    /* Ignore storage or URL errors. */
+  }
+
   const host =
     hostUrl ||
     '__COLLECT_API_HOST__' ||

@@ -276,6 +276,29 @@ type MetricEntry = PerformanceEntry & {
     /* (DOMException) SecurityError: Access is denied for this document. */
   }
 
+  try {
+    const internal = new URL(location.href).searchParams.get('internal');
+    if (internal === '1') {
+      localStorage?.setItem('umami.disabled', '1');
+    } else if (internal === '0') {
+      localStorage?.removeItem('umami.disabled');
+    }
+  } catch {
+    /* Ignore invalid URLs. */
+  }
+
+  const isExcludedUrl = () => {
+    try {
+      const url = new URL(location.href);
+      return (
+        /^\/(admin|share)(\/|$)/.test(url.pathname) ||
+        ['otp', 'token', 'email'].some(param => url.searchParams.has(param))
+      );
+    } catch {
+      return false;
+    }
+  };
+
   const _data = 'data-';
   const _false = 'false';
   const _true = 'true';
@@ -481,6 +504,7 @@ type MetricEntry = PerformanceEntry & {
 
   const trackingDisabled = () =>
     disabled ||
+    isExcludedUrl() ||
     !website ||
     localStorage?.getItem('umami.disabled') ||
     (window.name === 'umami.disabled' && top !== window) ||
