@@ -1,7 +1,7 @@
 import { Box, Column, type ColumnProps, FloatingTooltip, Text, useTheme } from '@umami/react-zen';
 import { colord } from 'colord';
 import { type CSSProperties, useMemo, useState } from 'react';
-import { ComposableMap, Geographies, Geography, ZoomableGroup } from 'react-simple-maps';
+import * as simpleMaps from 'react-simple-maps';
 import {
   useCountryNames,
   useLocale,
@@ -13,6 +13,12 @@ import { ISO_COUNTRIES, MAP_FILE } from '@/lib/constants';
 import { percentFilter } from '@/lib/filters';
 import { formatLongNumber } from '@/lib/format';
 import styles from './WorldMap.module.css';
+
+// Serverless bundlers can resolve react-simple-maps to its CommonJS build,
+// where named exports are not statically detectable. Fall back to default.
+const { ComposableMap, Geographies, Geography, ZoomableGroup } = (
+  (simpleMaps as any).default ?? simpleMaps
+) as typeof simpleMaps;
 
 export interface WorldMapProps extends ColumnProps {
   websiteId?: string;
