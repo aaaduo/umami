@@ -1,14 +1,22 @@
 import { Column, Grid, Icon, Row, Text } from '@umami/react-zen';
-import type { ReactNode } from 'react';
+import { type ReactNode, useMemo } from 'react';
 import { DateDistance } from '@/components/common/DateDistance';
 import { Favicon } from '@/components/common/Favicon';
 import { TypeIcon } from '@/components/common/TypeIcon';
-import { useFormat, useLocale, useMessages, useRegionNames } from '@/components/hooks';
+import {
+  useFormat,
+  useLocale,
+  useMessages,
+  useRegionNames,
+  useSessionActivityQuery,
+  useTimezone,
+} from '@/components/hooks';
 import {
   AppWindow,
   Calendar,
   Cpu,
   Earth,
+  FileText,
   KeyRound,
   Landmark,
   Laptop,
@@ -16,13 +24,50 @@ import {
   Share2,
 } from '@/components/icons';
 import { Network } from '@/components/svg';
+import { isInvalidDate } from '@/lib/date';
 import { decodePunycodeDomain } from '@/lib/format';
 
-export function SessionInfo({ data }) {
+export function SessionInfo({
+  data,
+  websiteId,
+  sessionId,
+}: {
+  data: any;
+  websiteId: string;
+  sessionId: string;
+}) {
   const { locale } = useLocale();
   const { t, labels } = useMessages();
   const { formatValue } = useFormat();
+  const { formatTimezoneDate } = useTimezone();
   const { getRegionName } = useRegionNames(locale);
+  const { data: activity } = useSessionActivityQuery(
+    websiteId,
+    sessionId,
+    data?.firstAt,
+    data?.lastAt,
+    data?.distinctId,
+  );
+  const links = useMemo(() => {
+    const seen = new Set<string>();
+
+    // The activity query returns newest first; reverse so links keep the order they were visited.
+    return [...(activity ?? [])].reverse().flatMap(({ hostname, urlPath }) => {
+      if (!urlPath) {
+        return [];
+      }
+
+      const key = `${hostname ?? ''}|${urlPath}`;
+
+      if (seen.has(key)) {
+        return [];
+      }
+
+      seen.add(key);
+
+      return [{ hostname, urlPath }];
+    });
+  }, [activity]);
   const distinctId =
     data?.distinctIds?.length > 1
       ? `${data.distinctIds.length} linked IDs`
@@ -36,7 +81,32 @@ export function SessionInfo({ data }) {
       </Info>
 
       <Info label={t(labels.lastSeen)} icon={<Calendar />}>
-        <DateDistance date={new Date(data.lastAt)} />
+        <Column gap="1" minWidth="0">
+          {!isInvalidDate(new Date(data.lastAt)) && (
+            <Text truncate title={formatTimezoneDate(new Date(data.lastAt).toISOString(), 'PPPpp')}>
+              {formatTimezoneDate(new Date(data.lastAt).toISOString(), 'PPPpp')}
+            </Text>
+          )}
+          <DateDistance date={new Date(data.lastAt)} />
+        </Column>
+      </Info>
+
+      <Info label={t(labels.visitedPages)} icon={<FileText />}>
+        {links.length > 0 && (
+          <Column gap="1" minWidth="0">
+            {links.map(({ hostname, urlPath }) => (
+              <Text key={`${hostname ?? ''}|${urlPath}`} truncate title={urlPath}>
+                {hostname ? (
+                  <a href={`//${hostname}${urlPath}`} target="_blank" rel="noreferrer noopener">
+                    {urlPath}
+                  </a>
+                ) : (
+                  urlPath
+                )}
+              </Text>
+            ))}
+          </Column>
+        )}
       </Info>
 
       <Info label={t(labels.firstSeen)} icon={<Calendar />}>

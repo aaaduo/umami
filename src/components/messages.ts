@@ -325,6 +325,7 @@ export const labels: Record<string, string> = {
   previousPeriod: 'label.previous-period',
   previousYear: 'label.previous-year',
   lastSeen: 'label.last-seen',
+  visitedPages: 'label.visited-pages',
   firstSeen: 'label.first-seen',
   properties: 'label.properties',
   channel: 'label.channel',

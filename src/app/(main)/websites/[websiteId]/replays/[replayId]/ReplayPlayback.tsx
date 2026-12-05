@@ -198,7 +198,9 @@ export function ReplayPlayback({
             </Row>
           )}
           <ReplayPlayer events={replay.events} />
-          {showSessionInfo && session && <SessionInfo data={session} />}
+          {showSessionInfo && session && (
+            <SessionInfo data={session} websiteId={websiteId} sessionId={session.id} />
+          )}
         </Column>
       )}
     </LoadingPanel>
