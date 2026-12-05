@@ -246,6 +246,7 @@ export interface WebsiteSession {
   views: number;
   events: number;
   createdAt: Date | string;
+  urls?: string[];
 }
 
 export interface WebsiteEvent {

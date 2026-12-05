@@ -2,7 +2,7 @@ import { getQueryFilters, parseRequest } from '@/lib/request';
 import { json, unauthorized } from '@/lib/response';
 import { filterParams, pagingParams, searchParams, withDateRange } from '@/lib/schema';
 import { canViewWebsiteSection } from '@/permissions';
-import { getWebsiteSessions } from '@/queries/sql';
+import { getSessionUrls, getWebsiteSessions } from '@/queries/sql';
 
 export async function GET(
   request: Request,
@@ -29,6 +29,17 @@ export async function GET(
   const filters = await getQueryFilters(query, websiteId);
 
   const data = await getWebsiteSessions(websiteId, filters);
+  const sessionIds = data?.data?.map(session => session.id) ?? [];
+
+  if (sessionIds.length) {
+    const urls = await getSessionUrls(websiteId, sessionIds);
+    const urlsBySession = new Map(urls.map(({ sessionId, urls }) => [sessionId, urls]));
+
+    data.data = data.data.map(session => ({
+      ...session,
+      urls: urlsBySession.get(session.id) ?? [],
+    }));
+  }
 
   return json(data);
 }

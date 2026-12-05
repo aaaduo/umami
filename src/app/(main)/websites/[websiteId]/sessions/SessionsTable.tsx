@@ -1,9 +1,12 @@
-import { DataColumn, DataTable, type DataTableProps } from '@umami/react-zen';
+import { Column, DataColumn, DataTable, type DataTableProps, Text } from '@umami/react-zen';
 import { Avatar } from '@/components/common/Avatar';
 import { DateDistance } from '@/components/common/DateDistance';
 import Link from '@/components/common/Link';
 import { TypeIcon } from '@/components/common/TypeIcon';
-import { useFormat, useMessages } from '@/components/hooks';
+import { useFormat, useMessages, useTimezone } from '@/components/hooks';
+import { isInvalidDate } from '@/lib/date';
+
+const MAX_VISIBLE_URLS = 8;
 
 export function SessionsTable({
   websiteId,
@@ -12,6 +15,7 @@ export function SessionsTable({
 }: DataTableProps & { websiteId: string; getSessionHref?: (row: any) => string }) {
   const { t, labels } = useMessages();
   const { formatValue } = useFormat();
+  const { formatTimezoneDate } = useTimezone();
 
   return (
     <DataTable {...props}>
@@ -59,8 +63,52 @@ export function SessionsTable({
           </TypeIcon>
         )}
       </DataColumn>
-      <DataColumn id="lastAt" label={t(labels.lastSeen)} width="140px">
-        {(row: any) => <DateDistance date={new Date(row.createdAt)} />}
+      <DataColumn id="lastAt" label={t(labels.lastSeen)} width="180px">
+        {(row: any) => (
+          <Column gap="1" minWidth="0">
+            {!isInvalidDate(new Date(row.lastAt)) && (
+              <Text
+                truncate
+                title={formatTimezoneDate(new Date(row.lastAt).toISOString(), 'PPPpp')}
+              >
+                {formatTimezoneDate(new Date(row.lastAt).toISOString(), 'PPPpp')}
+              </Text>
+            )}
+            <DateDistance date={new Date(row.lastAt)} />
+          </Column>
+        )}
+      </DataColumn>
+      <DataColumn id="urls" label={t(labels.visitedPages)} width="280px">
+        {(row: any) => {
+          const urls: string[] = row.urls ?? [];
+
+          if (!urls.length) {
+            return null;
+          }
+
+          return (
+            <Column gap="1" minWidth="0" title={urls.join('\n')}>
+              {urls.slice(0, MAX_VISIBLE_URLS).map(urlPath => (
+                <Text key={urlPath} truncate>
+                  {row.hostname ? (
+                    <a
+                      href={`//${row.hostname}${urlPath}`}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                    >
+                      {urlPath}
+                    </a>
+                  ) : (
+                    urlPath
+                  )}
+                </Text>
+              ))}
+              {urls.length > MAX_VISIBLE_URLS && (
+                <Text color="muted">+{urls.length - MAX_VISIBLE_URLS} more</Text>
+              )}
+            </Column>
+          );
+        }}
       </DataColumn>
     </DataTable>
   );

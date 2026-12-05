@@ -104,6 +104,7 @@ export const websiteSessionSchema = z
     views: z.number(),
     events: z.number().optional(),
     createdAt: z.iso.datetime(),
+    urls: z.array(z.string()).optional(),
   })
   .meta({ id: 'WebsiteSession' });
 
